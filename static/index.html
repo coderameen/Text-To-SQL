@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask Your Data — Text-to-SQL Assistant</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">💬</span>
+        <div>
+          <h1>Ask Your Data</h1>
+          <p>Plain-English answers from your e-commerce database — no SQL required.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="chat-area" id="chat-area">
+      <div class="message assistant">
+        <div class="bubble">
+          Hi! Ask me anything about your e-commerce data — for example:
+          <em>"What was the best month for sales in 2025?"</em> or
+          <em>"Who are our top 5 customers by revenue?"</em>
+        </div>
+      </div>
+    </main>
+
+    <form class="composer" id="composer">
+      <input
+        type="text"
+        id="question-input"
+        placeholder="Ask a question about your sales, customers, or products..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="send-btn">Ask</button>
+    </form>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

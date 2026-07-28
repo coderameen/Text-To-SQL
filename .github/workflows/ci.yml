@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Seed sample database
+        run: python data/seed_db.py
+
+      - name: Run SQL guard checks
+        run: |
+          python -c "
+          from app.sql_guard import sanitize_and_validate, UnsafeQueryError
+          assert sanitize_and_validate('SELECT 1')
+          try:
+              sanitize_and_validate('DROP TABLE orders')
+              raise SystemExit(1)
+          except UnsafeQueryError:
+              pass
+          print('sql_guard ok')
+          "
+
+      - name: Smoke test FastAPI app
+        run: |
+          python -c "
+          from fastapi.testclient import TestClient
+          from app.main import app
+          client = TestClient(app)
+          assert client.get('/api/health').json() == {'status': 'ok'}
+          assert client.get('/').status_code == 200
+          print('app smoke test ok')
+          "
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy hook (optional)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render deploy hook triggered."
+          else
+            echo "No RENDER_DEPLOY_HOOK_URL secret set. Rely on Render GitHub auto-deploy if connected."
+          fi
