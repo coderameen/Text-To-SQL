@@ -1,0 +1,14 @@
+//technical solution for non tech manager or a person named as vikas
+//vikas is a team lead with no experience in sql
+//vikas has recieved a project that involved sql db and csv analaysis
+//recieve a db or csv or sheet and a NLP
+//what was the best month in term of sells
+
+//NLP -> SQL query -> CSV or db- > result-> again NLP
+
+//functional requirement
+1.accept NLP input
+2.convert that NLP -> db query
+3.Handle multitable JOIN queries
+4.error handling on failure
+5.retturn me a result in 4 second
